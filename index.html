@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Cancer Classification Using Explainable AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            padding: 80px 60px;
+            height: 100vh;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 0;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .slide h2 {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .slide h3 {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            margin-top: 30px;
+        }
+
+        .slide ul {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-left: 0;
+            list-style: none;
+        }
+
+        .slide li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+            color: #e0e0e0;
+        }
+
+        .slide li::before {
+            content: '▶';
+            position: absolute;
+            left: 0;
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .slide p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #d0d0d0;
+            margin-bottom: 15px;
+        }
+
+        .university-info {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .university-info h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .university-info h2 {
+            font-size: 1.4rem;
+            color: #a0a0a0;
+            font-weight: 400;
+        }
+
+        .thesis-title {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 40px 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .team-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .supervisor, .students {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #4facfe;
+        }
+
+        .supervisor h3, .students h3 {
+            color: #4facfe;
+            margin-bottom: 15px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            color: #4facfe;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .methodology-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .methodology-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .methodology-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+
+        .methodology-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .methodology-card p, .methodology-card ul {
+            color: #d0d0d0;
+        }
+
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .timeline-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .timeline-table td {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .timeline-table tr:hover td {
+            background: rgba(79, 172, 254, 0.1);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.9) 0%, rgba(254, 202, 87, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 30px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.3);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(79, 172, 254, 0.1), transparent);
+            animation: rotate 8s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stat-card .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .agenda-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .agenda-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .agenda-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+
+        .agenda-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .phase-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .phase-timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            z-index: 1;
+        }
+
+        .phase-step {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            min-width: 120px;
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .phase-step:hover {
+            transform: scale(1.05);
+            border-color: #4facfe;
+        }
+
+        .phase-number {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .qr-section h2 {
+            font-size: 4rem;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .question-topic {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .question-topic:hover {
+            transform: translateY(-5px);
+            border-color: #4facfe;
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.2);
+        }
+
+        .progress-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s ease;
+            z-index: 1001;
+        }
+
+        /* Flowchart Styles */
+        .flowchart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .flow-node {
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+
+        .flow-node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        .start-node {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            border-color: #27ae60;
+            width: 280px;
+            height: 70px;
+            border-radius: 35px;
+        }
+
+        .end-node {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            border-color: #27ae60;
+            width: 120px;
+            height: 70px;
+            border-radius: 35px;
+        }
+
+        .preprocessing-node {
+            background: linear-gradient(135deg, #748ffc, #5763ff);
+            border-color: #5763ff;
+            width: 320px;
+            height: 60px;
+        }
+
+        .feature-node {
+            background: linear-gradient(135deg, #9854ff, #8b3dff);
+            border-color: #8b3dff;
+            width: 420px;
+            height: 60px;
+        }
+
+        .classification-node {
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            border-color: #ff5252;
+            width: 320px;
+            height: 60px;
+        }
+
+        .xai-node {
+            background: linear-gradient(135deg, #1abc9c, #16a085);
+            border-color: #16a085;
+            width: 420px;
+            height: 60px;
+        }
+
+        .output-node {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-color: #2980b9;
+            width: 380px;
+            height: 60px;
+        }
+
+        .parallel-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .parallel-box {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            color: #fff;
+            font-weight: 500;
+            font-size: 11px;
+            min-width: 120px;
+            flex: 1;
+            max-width: 160px;
+        }
+
+        .flow-arrow {
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 18px solid #4facfe;
+            margin: 8px 0;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+            
+            .slide h1 {
+                font-size: 2.5rem;
+            }
+            
+            .two-column, .team-info {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .flowchart-container {
+                max-width: 100%;
+                padding: 10px;
+            }
+            
+            .parallel-boxes {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-indicator" id="progress-bar"></div>
+
+    <div class="presentation-container">
+        
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="university-info">
+                <h1>International Islamic University Chittagong</h1>
+                <h2>Department of Computer Science and Engineering</h2>
+            </div>
+            
+            <div class="thesis-title">
+                Skin Cancer Classification Using Explainable AI
+            </div>
+            
+            <div class="team-info">
+                <div class="supervisor">
+                    <h3>Supervised by</h3>
+                    <p><strong>Mr. Mohammad Mahadi Hassan</strong><br>Associate Professor</p>
+                </div>
+                
+                <div class="students">
+                    <h3>Submitted by</h3>
+                    <p><strong>Mohammed Moin Uddin</strong> (C221029)<br>
+                    <strong>Mir Md. Ejajul Hoque Eju</strong> (C220136)<br>
+                    <strong>Md. Minhajul Islam Rahat</strong> (C221038)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide">
+            <h1>Presentation Overview</h1>
+            <div class="agenda-grid">
+                <div class="agenda-item">
+                    <h3>Introduction</h3>
+                    <p>Problem & motivation</p>
+                </div>
+                <div class="agenda-item">
+                    <h3>Literature Review</h3>
+                    <p>Current state of research</p>
+                </div>
+                <div class="agenda-item">
+                    <h3>Objectives</h3>
+                    <p>Research goals & aims</p>
+                </div>
+                <div class="agenda-item">
+                    <h3>Methodology</h3>
+                    <p>Proposed approach</p>
+                </div>
+                <div class="agenda-item">
+                    <h3>Contributions</h3>
+                    <p>Expected outcomes</p>
+                </div>
+                <div class="agenda-item">
+                    <h3>Timeline</h3>
+                    <p>Project schedule</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Introduction -->
+        <div class="slide">
+            <h1>Introduction & Motivation</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">#1</div>
+                        <div class="stat-label">Most Common Cancer</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">90%+</div>
+                        <div class="stat-label">Survival with Early Detection</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">AI</div>
+                        <div class="stat-label">Black Box Problem</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two-column">
+                <div>
+                    <h3>Current Healthcare Challenges</h3>
+                    <ul>
+                        <li>Skin cancer affects millions worldwide annually</li>
+                        <li>Traditional diagnosis heavily relies on dermatologist expertise</li>
+                        <li>Inconsistent interpretation leads to diagnostic errors</li>
+                        <li>Limited access to specialists in remote areas</li>
+                        <li>Time-consuming manual screening processes</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">AI Advancements</h3>
+                    <ul>
+                        <li>Deep learning achieves impressive accuracy in medical imaging</li>
+                        <li>CNN and transformer models show promising results</li>
+                        <li>Potential for automated screening and early detection</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="highlight-box">
+                        Need for Transparent AI in Medical Diagnosis
+                    </div>
+                    
+                    <h3>The Trust Gap</h3>
+                    <ul>
+                        <li>High-accuracy models exist but lack transparency</li>
+                        <li>Doctors require understanding of AI decision-making</li>
+                        <li>Clinical adoption limited by "black box" nature</li>
+                        <li>Patient safety demands interpretable predictions</li>
+                        <li>Regulatory requirements for explainable medical AI</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Problem Statement -->
+        <div class="slide">
+            <h1>Research Problem</h1>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Technical Limitations</h3>
+                    <ul>
+                        <li>Deep learning models operate as "black boxes"</li>
+                        <li>No explanations provided for predictions</li>
+                        <li>Limited interpretability of decision processes</li>
+                        <li>Difficulty in understanding feature importance</li>
+                        <li>Lack of confidence measures in predictions</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Performance Issues</h3>
+                    <ul>
+                        <li>Poor generalization across different skin tones</li>
+                        <li>Inconsistent performance on rare lesion classes</li>
+                        <li>Sensitivity to imaging conditions and artifacts</li>
+                        <li>Dataset imbalance affects model reliability</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Clinical Adoption Barriers</h3>
+                    <ul>
+                        <li>Limited trust from healthcare professionals</li>
+                        <li>Regulatory requirements for explainable systems</li>
+                        <li>Need for accountability in medical decisions</li>
+                        <li>Gap between research accuracy and real-world performance</li>
+                        <li>Difficulty integrating AI into clinical workflows</li>
+                    </ul>
+                    
+                    <div class="highlight-box" style="margin-top: 30px;">
+                        Solution: Explainable AI + High Performance = Clinical Trust
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Literature Review -->
+        <div class="slide">
+            <h1>Literature Review</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">96.48%</div>
+                        <div class="stat-label">DinoV2 Best Performance</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">12+</div>
+                        <div class="stat-label">Studies Analyzed</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="content">
+                        <div class="stat-number">2023-2025</div>
+                        <div class="stat-label">Recent Research</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <p style="font-size: 1.1rem; line-height: 1.8; text-align: justify; margin-bottom: 15px;">
+                Recent research in skin cancer detection has witnessed remarkable progress through deep learning architectures:
+                </p>
+                <ul>
+                    <li><strong>Baabu & Raja (2025):</strong> Vision Transformers significantly outperformed CNNs by utilizing self-attention mechanisms for global image dependencies, achieving superior classification when combined with Graph Neural Networks for spatial relationship modeling</li>
+                    <li><strong>Hybrid approaches:</strong> Integration with Grad-CAM explanations showed promising clinical deployment results despite computational challenges</li>
+                    <li><strong>Alrabai et al. (2025):</strong> Achieved 90.15% accuracy using pre-trained CNN architectures including Xception, ResNet50V2, and DenseNet121</li>
+                    <li><strong>XAI emphasis:</strong> Grad-CAM visualizations proved critical for promoting clinical trust and transparency, establishing frameworks bridging performance with interpretability</li>
+                </ul>
+                
+                <p style="font-size: 1.1rem; line-height: 1.8; text-align: justify; margin: 20px 0 15px 0;">
+                Transformer-based advances demonstrated superior performance:
+                </p>
+                <ul>
+                    <li><strong>Mohan et al. (2025):</strong> DinoV2 achieved state-of-the-art 96.48% accuracy and F1-score of 0.9728 on comprehensive 31-class dataset</li>
+                    <li><strong>Self-supervised learning:</strong> Superior robustness and interpretability when combined with GradCAM and SHAP tools</li>
+                    <li><strong>Paradigm shift:</strong> Evidence suggests movement toward transformer architectures in dermatological diagnostics</li>
+                    <li><strong>Shah et al. (2024):</strong> Achieved 98.5% accuracy combining transfer learning with comprehensive XAI tools including Grad-CAM and LIME</li>
+                    <li><strong>Clinical deployment focus:</strong> Addressed computational efficiency, model transparency, and clinical integration challenges</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- New Slide 6: Literature Review Limitations -->
+        <div class="slide">
+            <h1>Literature Review: Identified Limitations</h1>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Dataset and Generalization Issues</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.7; text-align: justify; margin-bottom: 15px;">
+                    Most studies rely heavily on the HAM10000 dataset, creating a potential bias toward specific image characteristics and demographic populations. The lack of diverse datasets limits generalization across different skin tones, imaging devices, and clinical settings. Class imbalance remains inadequately addressed in many studies, with some achieving high accuracy on majority classes while performing poorly on rare but clinically significant lesion types.
+                    </p>
+                    
+                    <h3 style="margin-top: 25px;">Technical Limitations</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.7; text-align: justify; margin-bottom: 15px;">
+                    Despite impressive reported accuracies, many studies lack comprehensive ablation studies to validate their architectural choices. The computational requirements of transformer-based models like DinoV2 make them impractical for resource-constrained clinical environments. Additionally, the integration of multiple XAI techniques often lacks systematic evaluation of explanation quality and consistency.
+                    </p>
+                </div>
+                <div>
+                    <h3>Clinical Validation Gap</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.7; text-align: justify; margin-bottom: 15px;">
+                    A critical limitation across the literature is the absence of real-world clinical validation. While laboratory results show promising accuracy metrics, few studies validate their systems with practicing dermatologists or in actual clinical workflows. The gap between controlled research environments and clinical practice settings remains largely unaddressed.
+                    </p>
+                    
+                    <h3 style="margin-top: 25px;">Explainability Assessment</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.7; text-align: justify; margin-bottom: 15px;">
+                    Current XAI implementations focus primarily on generating visual explanations without rigorous evaluation of their clinical utility. The quality, consistency, and interpretability of explanations vary significantly across different techniques, yet few studies provide quantitative measures of explanation effectiveness or clinical acceptance.
+                    </p>
+                    
+                    <div class="highlight-box" style="margin-top: 25px;">
+                        These limitations highlight the need for comprehensive frameworks that address clinical deployment, explanation validation, and real-world generalization
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Research Objectives -->
+        <div class="slide">
+            <h1>Research Objectives & Scope</h1>
+            
+            <div class="highlight-box">
+                Main Aim: Develop explainable AI framework for skin cancer classification using dermoscopic images
+            </div>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Primary Objectives</h3>
+                    <ul>
+                        <li>Comprehensive review of state-of-the-art AI models for skin cancer detection</li>
+                        <li>Design and implement deep learning model with integrated XAI techniques</li>
+                        <li>Evaluate model performance using public datasets (ISIC, HAM10000)</li>
+                        <li>Enhance interpretability through decision-making visualization</li>
+                        <li>Compare performance with existing benchmark methods</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Secondary Objectives</h3>
+                    <ul>
+                        <li>Address class imbalance and dataset bias issues</li>
+                        <li>Develop robust preprocessing pipeline for artifact removal</li>
+                        <li>Create user-friendly interface for clinical deployment</li>
+                        <li>Validate system in simulated clinical environments</li>
+                        <li>Establish framework for other medical imaging applications</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Success Criteria</h3>
+                    <ul>
+                        <li>Achieve >90% classification accuracy</li>
+                        <li>Provide interpretable visual explanations</li>
+                        <li>Demonstrate clinical usability and trust</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Methodology Overview -->
+        <div class="slide">
+            <h1>Detailed Methodology Framework</h1>
+            
+            <div class="phase-timeline">
+                <div class="phase-step">
+                    <div class="phase-number">1</div>
+                    <p>Data Collection<br>& Preprocessing</p>
+                </div>
+                <div class="phase-step">
+                    <div class="phase-number">2</div>
+                    <p>Hybrid Model<br>Development</p>
+                </div>
+                <div class="phase-step">
+                    <div class="phase-number">3</div>
+                    <p>XAI<br>Integration</p>
+                </div>
+                <div class="phase-step">
+                    <div class="phase-number">4</div>
+                    <p>Training &<br>Evaluation</p>
+                </div>
+                <div class="phase-step">
+                    <div class="phase-number">5</div>
+                    <p>Clinical<br>Deployment</p>
+                </div>
+            </div>
+            
+            <div class="two-column" style="margin-top: 40px;">
+                <div>
+                    <h3>Key Technical Innovations</h3>
+                    <ul>
+                        <li><strong>Hybrid Architecture:</strong> CNN-Transformer fusion for comprehensive feature learning</li>
+                        <li><strong>Multi-scale Processing:</strong> Capture both local textures and global patterns</li>
+                        <li><strong>Attention Integration:</strong> Focus mechanisms for lesion-specific features</li>
+                        <li><strong>Transfer Learning:</strong> Leverage pre-trained models for efficiency</li>
+                        <li><strong>GAN Enhancement:</strong> Super-resolution for improved image quality</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Evaluation Strategy</h3>
+                    <ul>
+                        <li><strong>Stratified Cross-validation:</strong> Ensure robust performance assessment</li>
+                        <li><strong>Multiple Metrics:</strong> Accuracy, sensitivity, specificity, F1-score, AUC-ROC</li>
+                        <li><strong>Comparative Analysis:</strong> Benchmark against 6+ state-of-the-art models</li>
+                        <li><strong>Interpretability Assessment:</strong> Quantify explanation quality</li>
+                        <li><strong>Clinical Validation:</strong> Expert evaluation of AI decisions</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="highlight-box">
+                Comprehensive end-to-end pipeline combining cutting-edge AI with clinical requirements
+            </div>
+        </div>
+
+        <!-- Slide 8: System Workflow (Pure HTML/CSS) -->
+        <div class="slide">
+            <h1>System Workflow</h1>
+            
+            <div class="flowchart-container">
+                
+                <!-- Start Node -->
+                <div class="flow-node start-node">
+                    START: DERMOSCOPIC<br>IMAGE INPUT
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Data Preprocessing -->
+                <div class="flow-node preprocessing-node">
+                    DATA PREPROCESSING
+                </div>
+                
+                <!-- Three Parallel Preprocessing Steps -->
+                <div class="parallel-boxes">
+                    <div class="parallel-box">
+                        COLOR<br>NORMALIZATION
+                    </div>
+                    <div class="parallel-box">
+                        DATA AUGMENTATION<br>
+                        <span style="font-size: 9px;">Rotation, Flipping, Scaling</span>
+                    </div>
+                    <div class="parallel-box">
+                        ARTIFACT HANDLING<br>
+                        <span style="font-size: 9px;">& GAN-based Super-Resolution</span>
+                    </div>
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Feature Extraction -->
+                <div class="flow-node feature-node">
+                    FEATURE EXTRACTION & MODEL DEVELOPMENT
+                </div>
+                
+                <!-- Two Parallel Model Components -->
+                <div class="parallel-boxes">
+                    <div class="parallel-box" style="max-width: 200px;">
+                        <strong>Hybrid Deep Learning Model</strong><br>
+                        <span style="font-size: 10px;">Xception / DenseNet/RSet</span>
+                    </div>
+                    <div class="parallel-box" style="max-width: 200px;">
+                        <strong>TRANSFORMER MODULE</strong><br>
+                        <span style="font-size: 10px;">ViT/Swin Transformer</span>
+                    </div>
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Classification Output -->
+                <div class="flow-node classification-node">
+                    CLASSIFICATION OUTPUT
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Four Parallel XAI Techniques -->
+                <div class="parallel-boxes">
+                    <div class="parallel-box">
+                        GRAD-CAM /<br>GRAD-CAM+
+                    </div>
+                    <div class="parallel-box">
+                        LIME
+                    </div>
+                    <div class="parallel-box">
+                        SHAP
+                    </div>
+                    <div class="parallel-box">
+                        INTEGRATED<br>GRADIENTS
+                    </div>
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- XAI Integration -->
+                <div class="flow-node xai-node">
+                    EXPLAINABLE AI INTEGRATION
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Two Parallel Final Outputs -->
+                <div class="parallel-boxes">
+                    <div class="parallel-box" style="max-width: 180px;">
+                        <strong>DIAGNOSTIC CLASS</strong><br>
+                        <span style="font-size: 10px;">e.g., Melanoma, Nevus</span>
+                    </div>
+                    <div class="parallel-box" style="max-width: 180px;">
+                        <strong>VISUAL EXPLANATION</strong><br>
+                        <span style="font-size: 10px;">Heatmaps</span>
+                    </div>
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- Final Output -->
+                <div class="flow-node output-node">
+                    OUTPUT & INTERPRETATION
+                </div>
+                
+                <div class="flow-arrow"></div>
+                
+                <!-- End Node -->
+                <div class="flow-node end-node">
+                    END
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Insert new detailed methodology slide after workflow -->
+        
+        <!-- Slide 9: Methodology Key Features -->
+        <div class="slide">
+            <h1>Methodology: Key Technical Features</h1>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Hybrid CNN-Transformer Architecture</h3>
+                    <ul>
+                        <li><strong>CNN Branch:</strong> Extract local features using depthwise separable convolutions</li>
+                        <li><strong>Transformer Branch:</strong> Self-attention mechanisms for global context</li>
+                        <li><strong>Feature Fusion:</strong> Late fusion strategy combining CNN and transformer outputs</li>
+                        <li><strong>Multi-head Attention:</strong> 8-head attention for diverse feature representations</li>
+                        <li><strong>Positional Encoding:</strong> Spatial relationship preservation in patches</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Transfer Learning Strategy</h3>
+                    <ul>
+                        <li><strong>Pre-trained Models:</strong> ImageNet weights for initialization</li>
+                        <li><strong>Fine-tuning:</strong> Domain-specific adaptation for dermoscopic images</li>
+                        <li><strong>Layer Freezing:</strong> Gradual unfreezing during training</li>
+                        <li><strong>Learning Rate Scheduling:</strong> Differential rates for pre-trained vs new layers</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>MELIIGAN Framework Implementation</h3>
+                    <ul>
+                        <li><strong>Generator Network:</strong> U-Net architecture with residual attention blocks</li>
+                        <li><strong>Discriminator:</strong> Multi-scale patch discriminator for realistic outputs</li>
+                        <li><strong>Hybrid Loss Function:</strong> L1 + adversarial + perceptual loss</li>
+                        <li><strong>Attention Blocks:</strong> Channel and spatial attention mechanisms</li>
+                        <li><strong>Super-resolution:</strong> 2x to 4x image enhancement capability</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Training Optimization</h3>
+                    <ul>
+                        <li><strong>Stratified K-Fold:</strong> 5-fold cross-validation for robustness</li>
+                        <li><strong>Class Balancing:</strong> Weighted loss functions and SMOTE techniques</li>
+                        <li><strong>Data Augmentation:</strong> Geometric and color transformations</li>
+                        <li><strong>Early Stopping:</strong> Prevent overfitting with patience mechanism</li>
+                        <li><strong>Learning Rate Decay:</strong> Cosine annealing schedule</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="methodology-grid" style="margin-top: 30px;">
+                <div class="methodology-card">
+                    <h3>Model Ensemble</h3>
+                    <p><strong>Voting Strategy:</strong> Soft voting across Xception, DenseNet201, and ResNet152V2</p>
+                    <p><strong>Confidence Estimation:</strong> Uncertainty quantification using Monte Carlo dropout</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>XAI Integration Pipeline</h3>
+                    <p><strong>Multi-method Approach:</strong> Combine 4 explanation techniques for comprehensive interpretability</p>
+                    <p><strong>Real-time Generation:</strong> Explanations computed during inference</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Dataset & Model Architecture Details -->
+        <div class="slide">
+            <h1>Dataset & Model Architecture Details</h1>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Dataset Specifications</h3>
+                    <ul>
+                        <li><strong>HAM10000:</strong> 10,015 dermatoscopic images</li>
+                        <li><strong>ISIC Database:</strong> International standard dataset</li>
+                        <li><strong>Classes:</strong> Melanoma, nevus, basal cell carcinoma, etc.</li>
+                        <li><strong>Image format:</strong> High-resolution dermoscopic images</li>
+                        <li><strong>Metadata:</strong> Age, sex, localization information</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Preprocessing Pipeline</h3>
+                    <ul>
+                        <li>Color normalization for consistency across devices</li>
+                        <li>Hair and shadow artifact removal algorithms</li>
+                        <li>Data augmentation: rotation, flipping, scaling</li>
+                        <li>GAN-based super-resolution for image enhancement</li>
+                        <li>Class balancing techniques to handle imbalanced data</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Hybrid Architecture Design</h3>
+                    <ul>
+                        <li><strong>CNN Component:</strong> Local feature extraction</li>
+                        <li><strong>Vision Transformers:</strong> Global context understanding</li>
+                        <li><strong>Transfer Learning:</strong> Pre-trained ImageNet weights</li>
+                        <li><strong>Attention Mechanisms:</strong> Focus on relevant regions</li>
+                        <li><strong>Multi-scale Feature Fusion:</strong> Combine different levels</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Advanced Features</h3>
+                    <ul>
+                        <li><strong>MELIIGAN Framework:</strong> Generative adversarial networks</li>
+                        <li><strong>Residual Attention Blocks:</strong> Feature refinement</li>
+                        <li><strong>Hybrid Loss Functions:</strong> Optimize multiple objectives</li>
+                        <li><strong>Ensemble Methods:</strong> Combine multiple model predictions</li>
+                        <li><strong>Cross-validation:</strong> Robust performance evaluation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: XAI Integration -->
+        <div class="slide">
+            <h1>Explainable AI Integration</h1>
+            
+            <div class="methodology-grid">
+                <div class="methodology-card">
+                    <h3>Grad-CAM & Grad-CAM++</h3>
+                    <p><strong>Purpose:</strong> Generate visual heatmaps highlighting important image regions</p>
+                    <p><strong>Method:</strong> Gradient-weighted class activation mapping</p>
+                    <p><strong>Output:</strong> Localized attention maps for decision visualization</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>LIME</h3>
+                    <p><strong>Purpose:</strong> Local interpretable model-agnostic explanations</p>
+                    <p><strong>Method:</strong> Perturb input and observe prediction changes</p>
+                    <p><strong>Output:</strong> Feature importance scores for individual predictions</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>SHAP</h3>
+                    <p><strong>Purpose:</strong> Unified framework for feature attribution</p>
+                    <p><strong>Method:</strong> Shapley values from cooperative game theory</p>
+                    <p><strong>Output:</strong> Consistent and accurate feature contributions</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>Integrated Gradients</h3>
+                    <p><strong>Purpose:</strong> Path-based attribution method</p>
+                    <p><strong>Method:</strong> Integrate gradients along straight-line path</p>
+                    <p><strong>Output:</strong> Pixel-level importance attributions</p>
+                </div>
+            </div>
+            
+            <div class="highlight-box">
+                Multi-layered explainability approach combining visual heatmaps with quantitative attributions for comprehensive clinical understanding
+            </div>
+            
+            <div class="two-column" style="margin-top: 30px;">
+                <div>
+                    <h3>Implementation Strategy</h3>
+                    <ul>
+                        <li>Integrate XAI modules during model training</li>
+                        <li>Generate real-time explanations for predictions</li>
+                        <li>Combine multiple explanation methods for robustness</li>
+                        <li>Validate explanations against expert knowledge</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Clinical Benefits</h3>
+                    <ul>
+                        <li>Enhanced trust in AI-assisted diagnosis</li>
+                        <li>Educational tool for medical students</li>
+                        <li>Quality assurance for diagnostic decisions</li>
+                        <li>Regulatory compliance for medical AI systems</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Expected Outcomes & Contributions -->
+        <div class="slide">
+            <h1>Expected Contributions & Impact</h1>
+            
+            <div class="methodology-grid">
+                <div class="methodology-card">
+                    <h3>Technical Innovation</h3>
+                    <p><strong>Novel Hybrid Model:</strong> Combination of CNN and transformer architectures with integrated explainability</p>
+                    <p><strong>XAI Framework:</strong> Multi-modal explanation system for clinical use</p>
+                    <p><strong>Benchmark Analysis:</strong> Comprehensive comparison with existing methods</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>Clinical Applications</h3>
+                    <p><strong>Decision Support:</strong> Visual explanations for dermatologists</p>
+                    <p><strong>Training Tool:</strong> Educational resource for medical professionals</p>
+                    <p><strong>Quality Assurance:</strong> Validation of diagnostic decisions</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>Research Advancement</h3>
+                    <p><strong>XAI in Healthcare:</strong> Advance explainable AI in medical imaging</p>
+                    <p><strong>Reusable Framework:</strong> Adaptable to other diagnostic applications</p>
+                    <p><strong>Knowledge Base:</strong> Contribute to medical AI research</p>
+                </div>
+                <div class="methodology-card">
+                    <h3>Societal Impact</h3>
+                    <p><strong>Healthcare Accessibility:</strong> Enable AI-assisted diagnosis in remote areas</p>
+                    <p><strong>Early Detection:</strong> Improve patient outcomes through timely diagnosis</p>
+                    <p><strong>Cost Reduction:</strong> Reduce healthcare costs through automated screening</p>
+                </div>
+            </div>
+            
+            <div class="two-column" style="margin-top: 30px;">
+                <div>
+                    <h3>Deliverables</h3>
+                    <ul>
+                        <li>AI-based skin cancer classification model with >90% accuracy</li>
+                        <li>Explainability modules providing heatmaps and attributions</li>
+                        <li>Clinical interface for dermatologists</li>
+                        <li>Comprehensive evaluation against benchmark datasets</li>
+                        <li>Framework documentation and implementation guide</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Long-term Vision</h3>
+                    <ul>
+                        <li>Integration into clinical diagnostic workflows</li>
+                        <li>Expansion to other skin conditions and cancers</li>
+                        <li>Mobile applications for point-of-care diagnosis</li>
+                        <li>International deployment in underserved regions</li>
+                        <li>Continuous learning from clinical feedback</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Timeline -->
+        <div class="slide">
+            <h1>Project Timeline</h1>
+            
+            <table class="timeline-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>Jun-Jul</th>
+                        <th>Aug-Sep</th>
+                        <th>Oct-Nov</th>
+                        <th>Dec</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Literature & Data</strong></td>
+                        <td style="background: linear-gradient(45deg, #2ecc71, #27ae60);">✓</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Model Development</strong></td>
+                        <td></td>
+                        <td style="background: linear-gradient(45deg, #3498db, #2980b9);">✓</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Implementation</strong></td>
+                        <td></td>
+                        <td></td>
+                        <td style="background: linear-gradient(45deg, #9b59b6, #8e44ad);">✓</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Documentation</strong></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td style="background: linear-gradient(45deg, #1abc9c, #16a085);">✓</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 13: Research Impact & Future Work -->
+        <div class="slide">
+            <h1>Research Impact & Future Directions</h1>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Immediate Healthcare Impact</h3>
+                    <ul>
+                        <li>Enhanced diagnostic accuracy through AI assistance</li>
+                        <li>Reduced dependency on specialist availability</li>
+                        <li>Earlier detection leading to better patient outcomes</li>
+                        <li>Standardized diagnostic criteria across healthcare systems</li>
+                        <li>Cost-effective screening for large populations</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Technical Contributions</h3>
+                    <ul>
+                        <li>Advance explainable AI methodologies in healthcare</li>
+                        <li>Bridge the gap between AI research and clinical practice</li>
+                        <li>Set new standards for trustworthy medical AI systems</li>
+                        <li>Demonstrate feasibility of transparent deep learning</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Future Research Directions</h3>
+                    <ul>
+                        <li><strong>Multi-modal Integration:</strong> Combine dermoscopic, clinical, and histological data</li>
+                        <li><strong>Federated Learning:</strong> Collaborative training across institutions</li>
+                        <li><strong>Real-time Processing:</strong> Edge computing for mobile devices</li>
+                        <li><strong>Continuous Learning:</strong> Model updates from clinical feedback</li>
+                        <li><strong>Global Deployment:</strong> Adaptation for diverse populations</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 25px;">Broader Applications</h3>
+                    <ul>
+                        <li>Extension to other dermatological conditions</li>
+                        <li>Integration with electronic health records</li>
+                        <li>Development of mobile diagnostic applications</li>
+                        <li>Telemedicine and remote consultation support</li>
+                        <li>Public health screening programs</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="highlight-box" style="margin-top: 30px;">
+                Creating a paradigm shift toward trustworthy, explainable AI in healthcare diagnostics
+            </div>
+        </div>
+
+        <!-- Slide 14: Questions -->
+        <div class="slide">
+            <div class="qr-section">
+                <h2>Thank You</h2>
+                <p style="font-size: 1.5rem; margin-bottom: 40px; color: #a0a0a0;">Questions & Discussion</p>
+                
+                <div class="questions-grid">
+                    <div class="question-topic">Methodology Details</div>
+                    <div class="question-topic">Technical Implementation</div>
+                    <div class="question-topic">Clinical Applications</div>
+                    <div class="question-topic">Research Timeline</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">15</span>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">← Previous</button>
+        <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progress-bar');
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = Math.max(0, Math.min(n, totalSlides - 1));
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            
+            updateProgressBar();
+        }
+
+        function changeSlide(direction) {
+            if (direction === 1 && currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            } else if (direction === -1 && currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                event.preventDefault();
+                changeSlide(1);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                changeSlide(-1);
+            } else if (event.key === 'Home') {
+                event.preventDefault();
+                showSlide(0);
+            } else if (event.key === 'End') {
+                event.preventDefault();
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Add click-to-advance functionality
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.navigation') && !event.target.closest('.nav-btn')) {
+                changeSlide(1);
+            }
+        });
+    </script>
+</body>
+</html>
